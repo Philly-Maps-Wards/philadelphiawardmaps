@@ -140,3 +140,4 @@ h1,h2,h3,.brand,.ward-grid b,.fact b,.stat b,.res-grid b,.faq summary,.steps h3,
  .ward-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
  .page-hero{padding:28px 0}
 }
+.top{z-index:2000}

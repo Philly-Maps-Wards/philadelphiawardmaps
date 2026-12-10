@@ -45,20 +45,27 @@ function pollIcon(){return L.divIcon({className:'poll-pin',html:'<span aria-hidd
 function pollHtml(p){return '<b>'+esc(place(p.placename))+'</b><br>'+esc(title(p.street_address))+'<br><span class="pp-meta">'+esc(ACCESS[p.accessibility_code]||'Accessibility not listed')+' · '+esc(PARK[p.parking_code]||'Parking not listed')+'</span>'}
 
 /* ---------- Who represents me ---------- */
-const COUNCIL={1:'Mark Squilla',2:'Kenyatta Johnson (Council President)',3:'Jamie Gauthier',4:'Curtis Jones, Jr.',5:'Jeffery Young, Jr.',6:'Michael Driscoll',7:'Quetcy Lozada',8:'Cindy Bass',9:'Anthony Phillips',10:'Brian J. O’Neill'};
-const LEGIS='https://www.legis.state.pa.us/cfdocs/legis/home/findyourlegislator/';
+/* Officeholder pages, checked Dec 10 2026 against phlcouncil.com, palegis.us (2027-28 session) and house.gov */
+const COUNCIL={1:['Mark Squilla','marksquilla'],2:['Kenyatta Johnson (Council President)','kenyattajohnson'],3:['Jamie Gauthier','jamiegauthier'],4:['Curtis Jones, Jr.','curtisjonesjr'],5:['Jeffery Young, Jr.','jefferyyoungjr'],6:['Michael Driscoll','michaeldriscoll'],7:['Quetcy Lozada','quetcylozada'],8:['Cindy Bass','cindybass'],9:['Anthony Phillips','anthonyphillips'],10:['Brian J. O’Neill','brianoneill']};
+const AT_LARGE=[['Katherine Gilmore Richardson','katherinegilmorerichardson'],['Isaiah Thomas','isaiahthomas'],['Jim Harrity','jimharrity'],['Nina Ahmad','ninaahmad'],['Rue Landau','ruelandau'],['Kendra Brooks','kendrabrooks'],['Nicolas O’Rourke','nicolasorourke']];
+const PA_HOUSE={10:'1919/rep-a-brown',170:'1732/rep-white',172:'2035/rep-dougherty',173:'1978/rep-gallagher',174:'1615/rep-neilson',175:'1857/rep-isaacson',177:'1858/rep-hohenstein',179:'1685/rep-dawkins',180:'1980/rep-giral',181:'1860/rep-kenyatta',182:'1981/rep-waxman',184:'1861/rep-fiedler',185:'1917/rep-young',186:'1633/rep-j-harris',188:'1918/rep-krajewski',190:'1874/rep-green',191:'1734/rep-mcclinton',192:'1759/rep-cephas',194:'1983/rep-khan',195:'2073/rep-s-mcneil',197:'1863/rep-burgos',198:'1920/rep-parker',200:'2088/rep-johnson',201:'2019/rep-carroll',202:'1761/rep-solomon',203:'1984/rep-bellmon'};
+const PA_SENATE={1:'1921/sen-saval',2:'277/sen-tartaglione',3:'1767/sen-street',4:'1689/sen-haywood',5:'2036/sen-picozzi',7:'152/sen-hughes',8:'153/sen-a-williams'};
+const HOUSE_FINDER='https://www.house.gov/representatives/find-your-representative';
+function usHouse(n){if(n==2)return 'https://boyle.house.gov/';if(n==5)return 'https://scanlon.house.gov/';if(n==3)return Date.now()<Date.UTC(2027,0,3,17)?'https://evans.house.gov/':HOUSE_FINDER;return HOUSE_FINDER}
+const LEGIS='https://www.palegis.us/';
 function repsHtml(p,w,d){
   const cd=p&&p.council_district_2024,sh=p&&p.state_house_rep_2022,ss=p&&p.state_senate_2022,us=p&&p.us_congressional_2022;
   const row=(lbl,val,link,ltxt)=>'<li><span class="rep-l">'+lbl+'</span><span class="rep-v">'+val+(link?' <a href="'+link+'">'+ltxt+'</a>':'')+'</span></li>';
-  let h='<ul class="reps">';
-  h+=row('Ward &amp; division','Ward '+w+', Division '+d,'/wards/'+w+'/#d'+pad(d),'Ward page');
-  h+=row('Committeepeople','Two per party in your division','https://seventy.org/philadelphia-ward-leaders-committeepeople','See who');
-  if(cd)h+=row('City Council','District '+esc(cd)+(COUNCIL[cd]?': '+esc(COUNCIL[cd]):''),'https://phlcouncil.com/','Council');
-  h+=row('At-large Council','Seven members, elected citywide','https://phlcouncil.com/','Council');
-  if(sh)h+=row('PA House','District '+esc(sh),LEGIS,'Find your rep');
-  if(ss)h+=row('PA Senate','District '+esc(ss),LEGIS,'Find your senator');
-  if(us)h+=row('U.S. House','Pennsylvania’s '+ordinal(+us)+' District','https://www.house.gov/representatives/find-your-representative','Find your rep');
-  return h+'</ul>';
+  const c=COUNCIL[cd],h=PA_HOUSE[+sh],s=PA_SENATE[+ss];
+  let o='<ul class="reps">';
+  o+=row('Ward &amp; division','Ward '+w+', Division '+d,'/wards/'+w+'/#d'+pad(d),'Ward page');
+  o+=row('Committeepeople','Two per party in your division','https://seventy.org/philadelphia-ward-leaders-committeepeople','See who');
+  if(cd)o+=row('City Council','District '+esc(cd)+(c?': '+esc(c[0]):''),c?'https://phlcouncil.com/'+c[1]+'/':'https://phlcouncil.com/',c?'Their page':'Council');
+  o+='<li><span class="rep-l">At-large Council</span><span class="rep-v">Seven members, elected citywide: '+AT_LARGE.map(a=>'<a href="https://phlcouncil.com/'+a[1]+'/">'+esc(a[0])+'</a>').join(', ')+'</span></li>';
+  if(sh)o+=row('PA House','District '+esc(sh),h?LEGIS+'house/members/bio/'+h:LEGIS+'house/members',h?'Your rep’s page':'All members');
+  if(ss)o+=row('PA Senate','District '+esc(ss),s?LEGIS+'senate/members/bio/'+s:LEGIS+'senate/members',s?'Your senator’s page':'All senators');
+  if(us){const u=usHouse(+us);o+=row('U.S. House','Pennsylvania’s '+ordinal(+us)+' District',u,u===HOUSE_FINDER?'Find your rep':'Your rep’s page')}
+  return o+'</ul>';
 }
 function ordinal(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
 function show(res,html){res.innerHTML=html;res.hidden=false}

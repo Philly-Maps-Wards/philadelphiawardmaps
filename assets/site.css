@@ -162,3 +162,15 @@ h1,h2,h3,.brand,.ward-grid b,.fact b,.stat b,.res-grid b,.faq summary,.steps h3,
 .search-hint{font-size:14px;color:var(--muted);margin:8px 0 0}
 .poll-pin span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 @media (max-width:640px){.r-grid{grid-template-columns:1fr}.reps li{grid-template-columns:118px 1fr}}
+
+/* Help text + glossary (Dec 2026) */
+.hlp{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:6px;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--muted);font:700 11px/1 var(--font);cursor:pointer;vertical-align:1px;padding:0}
+.hlp:hover,.hlp.on{color:#fff;background:var(--red);border-color:var(--red)}
+.reps .rep-h{grid-column:1/-1;font-size:13.5px;line-height:1.45;color:var(--ink);background:#fff;border-left:3px solid var(--red);border-radius:6px;padding:8px 10px;margin:2px 0 4px}
+.glo-link{margin:8px 0 0;font-size:13.5px}
+.glossary{padding:48px 0 8px}
+.glossary h2{font-size:clamp(26px,3.2vw,36px);margin:.1em 0 18px}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:0}
+.g-item{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.g-item dt{font-family:var(--display);font-weight:700;font-size:17px;color:var(--red);margin-bottom:4px}
+.g-item dd{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}

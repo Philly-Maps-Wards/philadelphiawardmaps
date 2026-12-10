@@ -53,20 +53,38 @@ const PA_SENATE={1:'1921/sen-saval',2:'277/sen-tartaglione',3:'1767/sen-street',
 const HOUSE_FINDER='https://www.house.gov/representatives/find-your-representative';
 function usHouse(n){if(n==2)return 'https://boyle.house.gov/';if(n==5)return 'https://scanlon.house.gov/';if(n==3)return Date.now()<Date.UTC(2027,0,3,17)?'https://evans.house.gov/':HOUSE_FINDER;return HOUSE_FINDER}
 const LEGIS='https://www.palegis.us/';
+const SPLIT_DEM={39:1,40:1,66:1};
+function partyLinks(w){
+  const dem=SPLIT_DEM[w]?['a','b'].map(x=>'<a href="https://phldems.org/ward/ward-'+pad(w)+x+'/">Democratic, '+w+x.toUpperCase()+'</a>').join(' · '):'<a href="https://phldems.org/ward/ward-'+pad(w)+'/">Democratic</a>';
+  return dem+' · <a href="https://ward'+w+'.phillygop.org/">Republican</a>';
+}
+const HELP={
+  wd:'Philadelphia has 66 wards, each split into divisions of a few blocks. Your division sets your polling place.',
+  cp:'Neighborhood volunteers elected in each party’s primary every four years, two per party in every division. They help neighbors vote and choose their party’s ward leader.',
+  wl:'Each party’s committeepeople in the ward elect a ward leader, who runs that party’s organization in the ward. Democrats split Wards 39, 40 and 66 into A and B.',
+  cd:'City Council has 17 members. Ten each represent one district, like yours.',
+  al:'“At-large” means elected by the whole city instead of one district. All seven represent you. No party may hold more than five of these seats.',
+  sh:'Pennsylvania’s House of Representatives in Harrisburg writes state laws. Members serve two-year terms.',
+  ss:'Pennsylvania’s Senate in Harrisburg also writes state laws. Senators serve four-year terms.',
+  us:'Your member of Congress in Washington. Members serve two-year terms. Your two U.S. Senators represent all of Pennsylvania.'
+};
 function repsHtml(p,w,d){
   const cd=p&&p.council_district_2024,sh=p&&p.state_house_rep_2022,ss=p&&p.state_senate_2022,us=p&&p.us_congressional_2022;
-  const row=(lbl,val,link,ltxt)=>'<li><span class="rep-l">'+lbl+'</span><span class="rep-v">'+val+(link?' <a href="'+link+'">'+ltxt+'</a>':'')+'</span></li>';
+  const row=(k,lbl,val)=>'<li><span class="rep-l">'+lbl+'<button type="button" class="hlp" aria-expanded="false" aria-label="What does '+lbl.replace(/<[^>]+>/g,'').replace(/&amp;/g,'and')+' mean?">?</button></span><span class="rep-v">'+val+'</span><span class="rep-h" hidden>'+HELP[k]+'</span></li>';
+  const a=(u,t)=>' <a href="'+u+'">'+t+'</a>';
   const c=COUNCIL[cd],h=PA_HOUSE[+sh],s=PA_SENATE[+ss];
   let o='<ul class="reps">';
-  o+=row('Ward &amp; division','Ward '+w+', Division '+d,'/wards/'+w+'/#d'+pad(d),'Ward page');
-  o+=row('Committeepeople','Two per party in your division','https://seventy.org/philadelphia-ward-leaders-committeepeople','See who');
-  if(cd)o+=row('City Council','District '+esc(cd)+(c?': '+esc(c[0]):''),c?'https://phlcouncil.com/'+c[1]+'/':'https://phlcouncil.com/',c?'Their page':'Council');
-  o+='<li><span class="rep-l">At-large Council</span><span class="rep-v">Seven members, elected citywide: '+AT_LARGE.map(a=>'<a href="https://phlcouncil.com/'+a[1]+'/">'+esc(a[0])+'</a>').join(', ')+'</span></li>';
-  if(sh)o+=row('PA House','District '+esc(sh),h?LEGIS+'house/members/bio/'+h:LEGIS+'house/members',h?'Your rep’s page':'All members');
-  if(ss)o+=row('PA Senate','District '+esc(ss),s?LEGIS+'senate/members/bio/'+s:LEGIS+'senate/members',s?'Your senator’s page':'All senators');
-  if(us){const u=usHouse(+us);o+=row('U.S. House','Pennsylvania’s '+ordinal(+us)+' District',u,u===HOUSE_FINDER?'Find your rep':'Your rep’s page')}
-  return o+'</ul>';
+  o+=row('wd','Ward &amp; division','Ward '+w+', Division '+d+a('/wards/'+w+'/#d'+pad(d),'Ward page'));
+  o+=row('cp','Committeepeople','Two per party in your division'+a('https://seventy.org/philadelphia-ward-leaders-committeepeople','Who holds them'));
+  o+=row('wl','Ward leaders','Each party’s Ward '+w+' page: '+partyLinks(w));
+  if(cd)o+=row('cd','City Council','District '+esc(cd)+(c?': '+esc(c[0])+a('https://phlcouncil.com/'+c[1]+'/','Their page'):a('https://phlcouncil.com/','Council')));
+  o+=row('al','At-large Council','Seven members: '+AT_LARGE.map(x=>'<a href="https://phlcouncil.com/'+x[1]+'/">'+esc(x[0])+'</a>').join(', '));
+  if(sh)o+=row('sh','PA House','District '+esc(sh)+a(h?LEGIS+'house/members/bio/'+h:LEGIS+'house/members',h?'Your rep’s page':'All members'));
+  if(ss)o+=row('ss','PA Senate','District '+esc(ss)+a(s?LEGIS+'senate/members/bio/'+s:LEGIS+'senate/members',s?'Your senator’s page':'All senators'));
+  if(us){const u=usHouse(+us);o+=row('us','U.S. House','Pennsylvania’s '+ordinal(+us)+' District'+a(u,u===HOUSE_FINDER?'Find your rep':'Your rep’s page'))}
+  return o+'</ul><p class="glo-link"><a href="#glossary">What do these terms mean?</a></p>';
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hlp');if(!b)return;const h=b.closest('li').querySelector('.rep-h');const open=h.hidden;h.hidden=!open;b.setAttribute('aria-expanded',String(open));b.classList.toggle('on',open)});
 function ordinal(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
 function show(res,html){res.innerHTML=html;res.hidden=false}
 
@@ -161,5 +179,5 @@ function ward(w){
     }).catch(()=>{});
   });
 }
-window.WM={home,allWards,ward,clean};
+window.WM={home,allWards,ward,clean,partyLinks};
 })();
